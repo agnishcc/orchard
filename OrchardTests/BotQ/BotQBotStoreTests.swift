@@ -77,6 +77,59 @@ final class BotQBotStoreTests: XCTestCase {
         XCTAssertNil(store.photo(named: fileName))
     }
 
+    func testSVGWithABackgroundFillsTheIcon() async throws {
+        let svg = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <rect width="24" height="24" fill="#0000ff"/></svg>
+            """
+        let icon = await BotQBotStore.icon(from: Data(svg.utf8))
+        let image = try XCTUnwrap(icon.flatMap { UIImage(data: $0) })
+        XCTAssertEqual(image.size, CGSize(width: 256, height: 256))
+        XCTAssertEqual(try pixel(of: image, x: 2, y: 2), [0, 0, 255, 255])
+        XCTAssertEqual(try pixel(of: image, x: 128, y: 128), [0, 0, 255, 255])
+    }
+
+    func testTransparentSVGLogoGetsAContrastingBackdrop() async throws {
+        for (color, level, isBackdropLight) in [
+            ("black", 0, true),
+            ("white", 255, false),
+        ] {
+            // Has no namespace or viewBox, like SVG code copied out of a web page.
+            let svg = "<svg width=\"40\" height=\"20\"><rect x=\"15\" width=\"10\" height=\"20\" fill=\"\(color)\"/></svg>"
+            let icon = await BotQBotStore.icon(from: Data(svg.utf8))
+            let image = try XCTUnwrap(icon.flatMap { UIImage(data: $0) })
+            XCTAssertEqual(try pixel(of: image, x: 128, y: 128), [level, level, level, 255])
+            let corner = try pixel(of: image, x: 2, y: 2)
+            XCTAssertEqual(corner[3], 255)
+            XCTAssertEqual(corner[0] > 200, isBackdropLight)
+        }
+    }
+
+    func testUnusableSVGsAreRejected() async {
+        for svg in ["<svg", "<svg ><g></svg>", "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>"] {
+            let icon = await BotQBotStore.icon(from: Data(svg.utf8))
+            XCTAssertNil(icon, svg)
+        }
+    }
+
+    private func pixel(of image: UIImage, x: Int, y: Int) throws -> [Int] {
+        let cropped = try XCTUnwrap(image.cgImage?.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)))
+        var bytes = [UInt8](repeating: 0, count: 4)
+        bytes.withUnsafeMutableBytes { buffer in
+            let context = CGContext(
+                data: buffer.baseAddress,
+                width: 1,
+                height: 1,
+                bitsPerComponent: 8,
+                bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+            context?.draw(cropped, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return bytes.map(Int.init)
+    }
+
     func testCorruptFileIsNotReplacedByAFetch() throws {
         let fixture = BotQFixture()
         defer { fixture.cleanUp() }

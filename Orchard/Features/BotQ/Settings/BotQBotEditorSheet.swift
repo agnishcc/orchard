@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Sets a bot's name and icon, adding the bot if it's new.
 struct BotQBotEditorSheet: View {
@@ -23,6 +24,9 @@ struct BotQBotEditorSheet: View {
     @State private var colorHex: String
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
+    @State private var showingFileImporter = false
+    @State private var loadTask: Task<Void, Never>?
+    @State private var isLoadingImage = false
     @State private var errorMessage: String?
 
     private let symbolColumns = [GridItem(.adaptive(minimum: 48), spacing: 10)]
@@ -99,7 +103,7 @@ struct BotQBotEditorSheet: View {
                     Picker("Icon", selection: $iconKind) {
                         Text("Default").tag(IconKind.server)
                         Text("Symbol").tag(IconKind.symbol)
-                        Text("Photo").tag(IconKind.photo)
+                        Text("Image").tag(IconKind.photo)
                     }
                     .pickerStyle(.segmented)
 
@@ -114,6 +118,19 @@ struct BotQBotEditorSheet: View {
                     case .photo:
                         PhotosPicker(selection: $photoItem, matching: .images) { [hasPhoto] in
                             Label(hasPhoto ? "Choose Another Photo" : "Choose Photo", systemImage: "photo")
+                        }
+                        Button {
+                            showingFileImporter = true
+                        } label: {
+                            Label("Choose File", systemImage: "folder")
+                        }
+                        if isLoadingImage {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Text("Files can be images or SVGs.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -134,12 +151,27 @@ struct BotQBotEditorSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(isNew ? "Add" : "Save", action: save)
-                        .disabled(trimmedName.isEmpty || (iconKind == .photo && !hasPhoto))
+                        .disabled(trimmedName.isEmpty || (iconKind == .photo && (!hasPhoto || isLoadingImage)))
                 }
             }
-            .task(id: photoItem) {
-                await loadPhoto()
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                loadImage(failure: String(localized: "That photo couldn't be loaded.")) {
+                    try? await item.loadTransferable(type: Data.self)
+                }
             }
+            .fileImporter(isPresented: $showingFileImporter, allowedContentTypes: [.image, .svg]) { result in
+                let failure = String(localized: "That file couldn't be opened as an image or SVG.")
+                switch result {
+                case .success(let url):
+                    // Lets the same photo be picked again after a file.
+                    photoItem = nil
+                    loadImage(failure: failure) { await Self.readFile(at: url) }
+                case .failure:
+                    errorMessage = failure
+                }
+            }
+            .onDisappear { loadTask?.cancel() }
         }
         .applyNativeSheetChrome()
     }
@@ -200,16 +232,34 @@ struct BotQBotEditorSheet: View {
         .padding(.vertical, 4)
     }
 
-    private func loadPhoto() async {
-        guard let photoItem else { return }
+    /// Loads a new image, replacing any load still running.
+    private func loadImage(failure: String, from read: @escaping @MainActor () async -> Data?) {
+        loadTask?.cancel()
         errorMessage = nil
-        let data = try? await photoItem.loadTransferable(type: Data.self)
-        guard !Task.isCancelled else { return }
-        guard let data, let icon = BotQBotStore.iconPNG(from: data) else {
-            errorMessage = String(localized: "That photo couldn't be loaded.")
-            return
+        isLoadingImage = true
+        loadTask = Task {
+            var icon: Data?
+            if let data = await read(), !Task.isCancelled {
+                icon = await BotQBotStore.icon(from: data)
+            }
+            guard !Task.isCancelled else { return }
+            isLoadingImage = false
+            if let icon {
+                photoData = icon
+            } else {
+                errorMessage = failure
+            }
         }
-        photoData = icon
+    }
+
+    private static func readFile(at url: URL) async -> Data? {
+        await Task.detached {
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer {
+                if isScoped { url.stopAccessingSecurityScopedResource() }
+            }
+            return try? Data(contentsOf: url)
+        }.value
     }
 
     private func save() {

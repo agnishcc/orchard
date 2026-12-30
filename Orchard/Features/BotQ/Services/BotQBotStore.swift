@@ -150,7 +150,15 @@ final class BotQBotStore {
         try? FileManager.default.removeItem(at: iconDirectory.appendingPathComponent(fileName))
     }
 
-    /// Crops a picture to a small square. Returns nil if the data isn't an image.
+    /// Turns a picture or an SVG into a small square icon. Returns nil if it's neither.
+    static func icon(from data: Data) async -> Data? {
+        guard BotQSVG.isSVG(data) else { return iconPNG(from: data) }
+        guard let png = await BotQSVG.png(from: data) else { return nil }
+        return iconPNG(from: png)
+    }
+
+    /// Crops a picture to a small square. A logo with a transparent background is fitted
+    /// inside the circle on a plain backdrop instead. Returns nil if the data isn't an image.
     static func iconPNG(from data: Data, side: CGFloat = 256) -> Data? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -163,12 +171,37 @@ final class BotQBotStore {
         }
         let image = UIImage(cgImage: thumbnail)
         guard image.size.width > 0, image.size.height > 0 else { return nil }
-        let scale = max(side / image.size.width, side / image.size.height)
+        let fill = max(side / image.size.width, side / image.size.height)
+        let cropped = square(image, scale: fill, side: side)
+        guard let cover = BotQPixels(cropped) else { return nil }
+        if cover.fillsCircle {
+            return cropped.pngData()
+        }
+
+        let fit = min(side / image.size.width, side / image.size.height)
+        guard let brightness = BotQPixels(square(image, scale: fit, side: side))?.brightness else {
+            return nil
+        }
+        let backdrop = brightness > 0.8 ? UIColor(white: 0.12, alpha: 1) : .white
+        return square(image, scale: fit * 0.66, side: side, backdrop: backdrop).pngData()
+    }
+
+    private static func square(
+        _ image: UIImage,
+        scale: CGFloat,
+        side: CGFloat,
+        backdrop: UIColor? = nil
+    ) -> UIImage {
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
-        return renderer.pngData { _ in
+        format.preferredRange = .standard
+        let bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        return UIGraphicsImageRenderer(size: bounds.size, format: format).image { context in
+            if let backdrop {
+                backdrop.setFill()
+                context.fill(bounds)
+            }
             image.draw(
                 in: CGRect(
                     x: (side - size.width) / 2,
@@ -178,5 +211,54 @@ final class BotQBotStore {
                 )
             )
         }
+    }
+}
+
+/// A small copy of an image, used to see how it would look as a round icon.
+private struct BotQPixels {
+    private static let side = 64
+    private var bytes = [UInt8](repeating: 0, count: side * side * 4)
+
+    init?(_ image: UIImage) {
+        guard let cgImage = image.cgImage else { return nil }
+        let side = Self.side
+        let drawn = bytes.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: side,
+                height: side,
+                bitsPerComponent: 8,
+                bytesPerRow: side * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else { return nil }
+    }
+
+    /// Whether the image is solid all the way around the edge of the circle.
+    var fillsCircle: Bool {
+        let center = Double(Self.side) / 2
+        return (0..<64).allSatisfy { step in
+            let angle = Double(step) / 64 * 2 * .pi
+            let x = Int(center + cos(angle) * center * 0.92)
+            let y = Int(center + sin(angle) * center * 0.92)
+            return bytes[(y * Self.side + x) * 4 + 3] > 245
+        }
+    }
+
+    /// Average brightness of the visible parts from 0 to 1, or nil if nothing is visible.
+    var brightness: Double? {
+        var light = 0.0
+        var alpha = 0.0
+        for pixel in stride(from: 0, to: bytes.count, by: 4) {
+            light += 0.299 * Double(bytes[pixel])
+                + 0.587 * Double(bytes[pixel + 1])
+                + 0.114 * Double(bytes[pixel + 2])
+            alpha += Double(bytes[pixel + 3])
+        }
+        return alpha > 0 ? light / alpha : nil
     }
 }
