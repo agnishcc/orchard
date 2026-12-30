@@ -55,4 +55,13 @@ if [[ "$phase" != build ]]; then
   rm -rf build/Test.xcresult
   # One simulator: parallel clones would each have to boot first.
   run test-without-building -parallel-testing-enabled NO -resultBundlePath build/Test.xcresult
+  # xcodebuild can report success when the app never launched, so count the tests.
+  xcrun xcresulttool get test-results summary --path build/Test.xcresult --compact | python3 -c '
+import json, sys
+summary = json.load(sys.stdin)
+passed, failed, skipped = (summary.get(k, 0) for k in ("passedTests", "failedTests", "skippedTests"))
+print(f"Tests: {passed} passed, {failed} failed, {skipped} skipped")
+if failed or not passed:
+    sys.exit("No tests passed" if not passed else "Some tests failed")
+'
 fi

@@ -112,7 +112,7 @@ struct BotQBotEditorSheet: View {
                         colorRow
                         symbolGrid
                     case .photo:
-                        PhotosPicker(selection: $photoItem, matching: .images) {
+                        PhotosPicker(selection: $photoItem, matching: .images) { [hasPhoto] in
                             Label(hasPhoto ? "Choose Another Photo" : "Choose Photo", systemImage: "photo")
                         }
                     }
