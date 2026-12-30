@@ -22,7 +22,8 @@ struct BotQChannelsView: View {
         NavigationStack {
             List {
                 if let problem = channels.storageError {
-                    BotQStorageProblemSection(
+                    StorageProblemSection(
+                        appName: MiniApp.botq.title,
                         error: problem,
                         retry: { channels.reload() },
                         startFresh: { try channels.setAsideDamagedFile() }

@@ -5,15 +5,15 @@ import Observation
 @MainActor
 @Observable
 final class BotQChannelStore {
-    static let shared = BotQChannelStore(directory: BotQStorage.directory)
+    static let shared = BotQChannelStore(directory: AppGroup.directory(named: "BotQ"))
 
     /// Nil until the file has been read. Nothing is written before then.
     private var document: BotQChannelsDocument?
-    private(set) var storageError: BotQStorageError?
+    private(set) var storageError: JSONFileError?
     private(set) var isSyncing = false
 
     @ObservationIgnored
-    private let file: BotQFileStore<BotQChannelsDocument>
+    private let file: JSONFileStore<BotQChannelsDocument>
 
     @ObservationIgnored
     private let settings: BotQSettings
@@ -33,7 +33,7 @@ final class BotQChannelStore {
         client: BotQClient = BotQClient(),
         batcher: BotQBatcher = BotQBatcher()
     ) {
-        self.file = BotQFileStore(fileURL: directory.appendingPathComponent("channels.json"))
+        self.file = JSONFileStore(fileURL: directory.appendingPathComponent("channels.json"))
         self.settings = settings
         self.client = client
         self.batcher = batcher
@@ -105,7 +105,7 @@ final class BotQChannelStore {
             storageError = nil
             return loaded
         } catch {
-            storageError = (error as? BotQStorageError) ?? .unreadable
+            storageError = (error as? JSONFileError) ?? .unreadable
             throw error
         }
     }

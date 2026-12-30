@@ -49,6 +49,20 @@ struct SettingsView: View {
                     } label: {
                         Label(MiniApp.emily.title, systemImage: MiniApp.emily.systemImage)
                     }
+
+                    NavigationLink {
+                        CiggySettingsView()
+                            .ciggyAccent()
+                    } label: {
+                        Label(MiniApp.ciggy.title, systemImage: MiniApp.ciggy.systemImage)
+                    }
+
+                    NavigationLink {
+                        AIUsageSettingsView()
+                            .aiUsageAccent()
+                    } label: {
+                        Label(MiniApp.aiUsage.title, systemImage: MiniApp.aiUsage.systemImage)
+                    }
                 }
 
                 Section("About") {

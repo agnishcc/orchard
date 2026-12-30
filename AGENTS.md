@@ -8,9 +8,10 @@ Orchard is one iPhone app (SwiftUI) that hosts several mini apps. See
 - `Orchard/App/` — app entry, `RootView` (dynamic tab bar), `AppRouter` (selected
   app and tab), `MiniApp`/`AppTab`, `AppSwitcher`, `AppSettings`, the single
   notification delegate, and `OrchardShortcuts`.
-- `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group.
+- `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group, JSON files.
 - `Orchard/Settings/` — the shared Settings tab, with one page per mini app.
-- `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ` and `Emily`.
+- `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ`, `Emily`, `Ciggy` and
+  `AIUsage`.
 - `OrchardTests/` — shell tests in `App/`, feature tests in `<App>/`.
 
 Deployment target iOS 17.0, iPhone only, Swift 6. Bundle ID `com.orchard.ios`,
@@ -33,12 +34,15 @@ app group `group.com.orchard.ios`.
    - Notification category set: `setNotificationCategories` replaces every category.
      `ReminderScheduler` sets only its own today; merge them before adding another app's.
 
+## Saved files
+
+`JSONFileStore.load` returns nil only when the file doesn't exist. Never treat a load
+error as empty or write over an unreadable file; only the user can set one aside.
+
 ## BotQ rules
 
 - Channels exist only in the app. A channel's slug (at most 32 characters) is sent as
   the message `kind`.
-- `BotQFileStore.load` returns nil only when the file doesn't exist. Never treat a load
-  error as empty or write over an unreadable file; only the user can set one aside.
 - Outbox batches are saved before sending and never changed afterwards, so the server
   can recognise a repeat. Undo one only if its first attempt was definitively rejected.
 - Hermes bots are added on the first fetch only; the user adds the rest. A server
@@ -59,6 +63,24 @@ app group `group.com.orchard.ios`.
   its answer with `keptByServer` and tell the user.
 - The reminder check is always a dry run; `EmilyReminderCheck` has no other setting.
 - Hide or explain what a token's scopes don't allow. Never ask for `tokens:admin`.
+
+## Ciggy rules
+
+- Everything stays on the device. A backup file is the only way in or out.
+- Each entry stores the price it was logged at, in `Int64` paise. Changing the price
+  setting must never change an existing entry.
+- An entry without a price is unknown, not free: leave it out of spending.
+- Import merges by entry ID and never overwrites an entry or price already on the device.
+
+## AI Usage rules
+
+- The server reports the percentage of each limit used, not token counts. Don't show or
+  imply counts.
+- Providers and window labels come from the server; don't hardcode either.
+- History comes oldest first, at most 1,000 points at once, so page by `recorded_at`.
+- Reading `usage` is cheap. `refresh` makes the server ask every provider, so send it only
+  when the user asks. Never send `force`.
+- Never ask for `tokens:admin`.
 
 ## Project file
 

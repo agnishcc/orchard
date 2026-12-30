@@ -1,6 +1,6 @@
 import Foundation
 
-enum BotQStorageError: LocalizedError, Equatable, Sendable {
+enum JSONFileError: LocalizedError, Equatable, Sendable {
     /// The file exists but can't be opened now, for example before the first unlock.
     case unreadable
     /// The file was read but its contents make no sense.
@@ -10,18 +10,18 @@ enum BotQStorageError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .unreadable:
-            String(localized: "BotQ's saved data can't be read right now. Unlock your iPhone and try again.")
+            String(localized: "Saved data can't be read right now. Unlock your iPhone and try again.")
         case .corrupt:
-            String(localized: "BotQ's saved data is damaged. Open BotQ in Orchard to fix it.")
+            String(localized: "Saved data is damaged. Open Orchard to fix it.")
         case .writeFailed(let detail):
-            String(localized: "Couldn't save BotQ data: \(detail)")
+            String(localized: "Couldn't save: \(detail)")
         }
     }
 }
 
 /// One JSON file that is never mistaken for empty: `load` returns nil only when
 /// the file doesn't exist, and throws when it can't be read or decoded.
-struct BotQFileStore<Value: Codable & Sendable>: Sendable {
+struct JSONFileStore<Value: Codable & Sendable>: Sendable {
     let fileURL: URL
 
     func load() throws -> Value? {
@@ -31,12 +31,12 @@ struct BotQFileStore<Value: Codable & Sendable>: Sendable {
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
             return nil
         } catch {
-            throw BotQStorageError.unreadable
+            throw JSONFileError.unreadable
         }
         do {
             return try JSONDecoder().decode(Value.self, from: data)
         } catch {
-            throw BotQStorageError.corrupt
+            throw JSONFileError.corrupt
         }
     }
 
@@ -51,7 +51,7 @@ struct BotQFileStore<Value: Codable & Sendable>: Sendable {
                 options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
             )
         } catch {
-            throw BotQStorageError.writeFailed(error.localizedDescription)
+            throw JSONFileError.writeFailed(error.localizedDescription)
         }
     }
 
@@ -64,16 +64,17 @@ struct BotQFileStore<Value: Codable & Sendable>: Sendable {
         do {
             try FileManager.default.moveItem(at: fileURL, to: destination)
         } catch {
-            throw BotQStorageError.writeFailed(error.localizedDescription)
+            throw JSONFileError.writeFailed(error.localizedDescription)
         }
     }
 }
 
-enum BotQStorage {
-    static var directory: URL {
-        let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.id)
+extension AppGroup {
+    /// The folder a mini app keeps its files in.
+    static func directory(named name: String) -> URL {
+        let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("BotQ", isDirectory: true)
+        return base.appendingPathComponent(name, isDirectory: true)
     }
 }

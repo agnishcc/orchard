@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(BotQSettings.self) private var botqSettings
     @Environment(BotQChannelStore.self) private var botqChannels
     @Environment(EmilySettings.self) private var emilySettings
+    @Environment(CiggySettings.self) private var ciggySettings
+    @Environment(AIUsageSettings.self) private var aiUsageSettings
 
     /// Each app keeps its own accent, so the colour shows which app is open.
     private var theme: AppTheme {
@@ -15,6 +17,8 @@ struct RootView: View {
         case .wattery: watterySettings.theme
         case .botq: botqSettings.theme
         case .emily: emilySettings.theme
+        case .ciggy: ciggySettings.theme
+        case .aiUsage: aiUsageSettings.theme
         }
     }
 
@@ -45,6 +49,8 @@ struct RootView: View {
         .watteryLifecycle()
         .botqLifecycle()
         .emilyLifecycle()
+        .ciggyLifecycle()
+        .aiUsageLifecycle()
     }
 
     private var tabView: some View {
@@ -108,6 +114,14 @@ private struct AppTabContent: View {
             EmilyAccountsView()
         case .emilyStats:
             EmilyStatsView()
+        case .ciggyHome:
+            CiggyHomeView()
+        case .ciggyActivity:
+            CiggyActivityView()
+        case .aiUsageNow:
+            AIUsageNowView()
+        case .aiUsageHistory:
+            AIUsageHistoryView()
         case .settings:
             SettingsView()
         }

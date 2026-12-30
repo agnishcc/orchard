@@ -8,8 +8,10 @@ left and the tab bar changes to match. Settings are shared in one place.
 | **Wattery** | Tracks water intake, with history, stats, smart reminders and Apple Health sync |
 | **BotQ** | Reads bot inboxes on a hermes-botq server, and collects messages into channels to send to them |
 | **Emily** | Tracks EMIs on an Emily server: instalments, prepayments, accounts, stats and an activity log |
+| **Ciggy** | Logs cigarettes on the iPhone, with daily and weekly counts, spending, and backups |
+| **AI Usage** | Shows how much of each AI plan's limits is used, when they reset, and history, from an ai-usage server |
 
-Wattery and BotQ add actions to the Shortcuts app.
+Wattery, BotQ and Ciggy add actions to the Shortcuts app.
 
 ## Requirements
 

@@ -30,6 +30,8 @@ struct OrchardApp: App {
                 .watteryEnvironment()
                 .botqEnvironment()
                 .emilyEnvironment()
+                .ciggyEnvironment()
+                .aiUsageEnvironment()
                 .environment(appSettings)
                 .environment(router)
         }

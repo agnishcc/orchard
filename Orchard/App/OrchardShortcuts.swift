@@ -61,5 +61,15 @@ struct OrchardShortcuts: AppShortcutsProvider {
             shortTitle: "Sync Channel",
             systemImageName: "paperplane.fill"
         )
+
+        AppShortcut(
+            intent: LogCigaretteIntent(),
+            phrases: [
+                "Log a cigarette in \(.applicationName)",
+                "Log cigarette in \(.applicationName)",
+            ],
+            shortTitle: "Log Cigarette",
+            systemImageName: "smoke.fill"
+        )
     }
 }

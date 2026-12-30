@@ -7,14 +7,14 @@ import UIKit
 @MainActor
 @Observable
 final class BotQBotStore {
-    static let shared = BotQBotStore(directory: BotQStorage.directory)
+    static let shared = BotQBotStore(directory: AppGroup.directory(named: "BotQ"))
 
     /// Nil until the file is loaded, or until the first fetch if there is no file.
     private var document: BotQBotsDocument?
-    private(set) var storageError: BotQStorageError?
+    private(set) var storageError: JSONFileError?
 
     @ObservationIgnored
-    private let file: BotQFileStore<BotQBotsDocument>
+    private let file: JSONFileStore<BotQBotsDocument>
 
     @ObservationIgnored
     private let iconDirectory: URL
@@ -23,7 +23,7 @@ final class BotQBotStore {
     private var photoCache: [String: UIImage] = [:]
 
     init(directory: URL) {
-        self.file = BotQFileStore(fileURL: directory.appendingPathComponent("bots.json"))
+        self.file = JSONFileStore(fileURL: directory.appendingPathComponent("bots.json"))
         self.iconDirectory = directory.appendingPathComponent("Icons", isDirectory: true)
         reload()
     }
@@ -52,7 +52,7 @@ final class BotQBotStore {
             document = try file.load()
             storageError = nil
         } catch {
-            storageError = (error as? BotQStorageError) ?? .unreadable
+            storageError = (error as? JSONFileError) ?? .unreadable
         }
     }
 
@@ -139,7 +139,7 @@ final class BotQBotStore {
                 options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
             )
         } catch {
-            throw BotQStorageError.writeFailed(error.localizedDescription)
+            throw JSONFileError.writeFailed(error.localizedDescription)
         }
         return .photo(fileName: fileName)
     }

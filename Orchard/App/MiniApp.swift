@@ -7,6 +7,8 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
     case wattery
     case botq
     case emily
+    case ciggy
+    case aiUsage
 
     var id: String { rawValue }
 
@@ -15,6 +17,8 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .wattery: "Wattery"
         case .botq: "BotQ"
         case .emily: "Emily"
+        case .ciggy: "Ciggy"
+        case .aiUsage: "AI Usage"
         }
     }
 
@@ -23,6 +27,8 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .wattery: "drop.fill"
         case .botq: "tray.2.fill"
         case .emily: "indianrupeesign.circle.fill"
+        case .ciggy: "smoke.fill"
+        case .aiUsage: "gauge.with.dots.needle.67percent"
         }
     }
 
@@ -32,6 +38,8 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .wattery: [.watteryToday, .watteryHistory, .watteryStats]
         case .botq: [.botqInbox, .botqChannels]
         case .emily: [.emilyEMIs, .emilyAccounts, .emilyStats]
+        case .ciggy: [.ciggyHome, .ciggyActivity]
+        case .aiUsage: [.aiUsageNow, .aiUsageHistory]
         }
     }
 
@@ -49,6 +57,10 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
     case emilyEMIs
     case emilyAccounts
     case emilyStats
+    case ciggyHome
+    case ciggyActivity
+    case aiUsageNow
+    case aiUsageHistory
     case settings
 
     var id: String { rawValue }
@@ -63,6 +75,10 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .emilyEMIs: String(localized: "EMIs")
         case .emilyAccounts: String(localized: "Accounts")
         case .emilyStats: String(localized: "Stats")
+        case .ciggyHome: String(localized: "Home")
+        case .ciggyActivity: String(localized: "Activity")
+        case .aiUsageNow: String(localized: "Usage")
+        case .aiUsageHistory: String(localized: "History")
         case .settings: String(localized: "Settings")
         }
     }
@@ -77,6 +93,10 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .emilyEMIs: "indianrupeesign.circle.fill"
         case .emilyAccounts: "creditcard"
         case .emilyStats: "chart.bar"
+        case .ciggyHome: "smoke.fill"
+        case .ciggyActivity: "list.bullet"
+        case .aiUsageNow: "gauge.with.dots.needle.67percent"
+        case .aiUsageHistory: "chart.xyaxis.line"
         case .settings: "gearshape"
         }
     }

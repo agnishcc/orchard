@@ -66,7 +66,8 @@ struct BotQInboxView: View {
     private var botsList: some View {
         List {
             if let problem = bots.storageError {
-                BotQStorageProblemSection(
+                StorageProblemSection(
+                    appName: MiniApp.botq.title,
                     error: problem,
                     retry: { bots.reload() },
                     startFresh: { try bots.setAsideDamagedFile() }
