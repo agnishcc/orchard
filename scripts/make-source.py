@@ -43,7 +43,9 @@ def main() -> None:
                 "subtitle": "Several small apps in one",
                 "localizedDescription": (
                     "Wattery tracks your water intake. BotQ reads bot inboxes and "
-                    "sends them messages through channels."
+                    "sends them messages through channels. Emily tracks EMIs and "
+                    "accounts. Ciggy logs cigarettes and spending on your iPhone. "
+                    "AI Usage shows how much of your AI plan limits is used."
                 ),
                 "iconURL": icon,
                 "tintColor": "#D97706",
