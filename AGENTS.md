@@ -67,7 +67,8 @@ files needs no edit to `project.pbxproj`. Edit it only for targets and build set
 ## Releases
 
 Pushing a `v1.2.3` tag runs `.github/workflows/release.yml`, which tests, builds
-`Orchard-1.2.3.ipa` with `scripts/build-ipa.sh`, and publishes a GitHub release. The tag
+`Orchard-1.2.3.ipa` with `scripts/build-ipa.sh`, and publishes a GitHub release. It also
+attaches `apps.json`, the source Feather and AltStore read, from `scripts/make-source.py`. The tag
 sets the version, so don't bump `MARKETING_VERSION` by hand. Tag only when asked.
 
 ## Conventions

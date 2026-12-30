@@ -29,20 +29,27 @@ scripts/test.sh
 
 ## Install a release
 
-Each [release](../../releases) has an `.ipa`. It has no Apple signature, so install it
-with a tool that signs it with your Apple ID, such as AltStore or Sideloadly.
+Add this source to Feather, AltStore or SideStore to install Orchard and get updates:
+
+```
+https://github.com/agnishcc/orchard/releases/latest/download/apps.json
+```
+
+Or download the `.ipa` from the [latest release](../../releases/latest). It has no Apple
+signature, so either way the tool signs it with your certificate or Apple ID. Apple
+Health sync needs a signing profile that includes HealthKit.
 
 ## Publish a release
 
 Push a version tag:
 
 ```sh
-git tag v0.1.0
+git tag -a v0.1.0 -m "v0.1.0"
 git push origin v0.1.0
 ```
 
 The Release workflow runs the tests, builds the IPA with that version, and attaches it
-to a new GitHub release.
+to a new GitHub release along with the updated source file.
 
 ## Contributing
 
