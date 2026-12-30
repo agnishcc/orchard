@@ -27,7 +27,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .wattery: "drop.fill"
         case .botq: "tray.2.fill"
         case .emily: "indianrupeesign.circle.fill"
-        case .ciggy: "smoke.fill"
+        case .ciggy: "flame.fill"
         case .aiUsage: "gauge.with.dots.needle.67percent"
         }
     }
@@ -93,7 +93,7 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .emilyEMIs: "indianrupeesign.circle.fill"
         case .emilyAccounts: "creditcard"
         case .emilyStats: "chart.bar"
-        case .ciggyHome: "smoke.fill"
+        case .ciggyHome: "flame.fill"
         case .ciggyActivity: "list.bullet"
         case .aiUsageNow: "gauge.with.dots.needle.67percent"
         case .aiUsageHistory: "chart.xyaxis.line"

@@ -69,7 +69,7 @@ struct OrchardShortcuts: AppShortcutsProvider {
                 "Log cigarette in \(.applicationName)",
             ],
             shortTitle: "Log Cigarette",
-            systemImageName: "smoke.fill"
+            systemImageName: "flame.fill"
         )
     }
 }
