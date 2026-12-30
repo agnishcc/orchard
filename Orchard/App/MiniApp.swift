@@ -6,6 +6,7 @@ import Foundation
 enum MiniApp: String, CaseIterable, Identifiable, Sendable {
     case wattery
     case botq
+    case emily
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .wattery: "Wattery"
         case .botq: "BotQ"
+        case .emily: "Emily"
         }
     }
 
@@ -20,6 +22,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .wattery: "drop.fill"
         case .botq: "tray.2.fill"
+        case .emily: "indianrupeesign.circle.fill"
         }
     }
 
@@ -28,6 +31,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .wattery: [.watteryToday, .watteryHistory, .watteryStats]
         case .botq: [.botqInbox, .botqChannels]
+        case .emily: [.emilyEMIs, .emilyAccounts, .emilyStats]
         }
     }
 
@@ -42,6 +46,9 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
     case watteryStats
     case botqInbox
     case botqChannels
+    case emilyEMIs
+    case emilyAccounts
+    case emilyStats
     case settings
 
     var id: String { rawValue }
@@ -53,6 +60,9 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .watteryStats: String(localized: "Stats")
         case .botqInbox: String(localized: "Inbox")
         case .botqChannels: String(localized: "Channels")
+        case .emilyEMIs: String(localized: "EMIs")
+        case .emilyAccounts: String(localized: "Accounts")
+        case .emilyStats: String(localized: "Stats")
         case .settings: String(localized: "Settings")
         }
     }
@@ -64,6 +74,9 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .watteryStats: "chart.bar"
         case .botqInbox: "tray.2.fill"
         case .botqChannels: "number"
+        case .emilyEMIs: "indianrupeesign.circle.fill"
+        case .emilyAccounts: "creditcard"
+        case .emilyStats: "chart.bar"
         case .settings: "gearshape"
         }
     }

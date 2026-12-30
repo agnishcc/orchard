@@ -7,12 +7,14 @@ struct RootView: View {
     @Environment(WatterySettings.self) private var watterySettings
     @Environment(BotQSettings.self) private var botqSettings
     @Environment(BotQChannelStore.self) private var botqChannels
+    @Environment(EmilySettings.self) private var emilySettings
 
     /// Each app keeps its own accent, so the colour shows which app is open.
     private var theme: AppTheme {
         switch router.selectedApp {
         case .wattery: watterySettings.theme
         case .botq: botqSettings.theme
+        case .emily: emilySettings.theme
         }
     }
 
@@ -42,6 +44,7 @@ struct RootView: View {
         // These run whichever app is showing, so background work never pauses.
         .watteryLifecycle()
         .botqLifecycle()
+        .emilyLifecycle()
     }
 
     private var tabView: some View {
@@ -99,6 +102,12 @@ private struct AppTabContent: View {
             BotQInboxView()
         case .botqChannels:
             BotQChannelsView()
+        case .emilyEMIs:
+            EmilyEMIsView()
+        case .emilyAccounts:
+            EmilyAccountsView()
+        case .emilyStats:
+            EmilyStatsView()
         case .settings:
             SettingsView()
         }

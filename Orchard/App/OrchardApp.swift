@@ -29,6 +29,7 @@ struct OrchardApp: App {
             RootView()
                 .watteryEnvironment()
                 .botqEnvironment()
+                .emilyEnvironment()
                 .environment(appSettings)
                 .environment(router)
         }

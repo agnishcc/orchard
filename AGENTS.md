@@ -10,7 +10,7 @@ Orchard is one iPhone app (SwiftUI) that hosts several mini apps. See
   notification delegate, and `OrchardShortcuts`.
 - `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group.
 - `Orchard/Settings/` — the shared Settings tab, with one page per mini app.
-- `Orchard/Features/<App>/` — each mini app: `Wattery` and `BotQ`.
+- `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ` and `Emily`.
 - `OrchardTests/` — shell tests in `App/`, feature tests in `<App>/`.
 
 Deployment target iOS 17.0, iPhone only, Swift 6. Bundle ID `com.orchard.ios`,
@@ -45,6 +45,20 @@ app group `group.com.orchard.ios`.
   response without `bot_type` means a Hermes bot.
 - There is no built-in server address. Keep real hosts and bot names out of source,
   tests and strings.
+
+## Emily rules
+
+- The server is the only source of truth. Nothing but the address, token and theme is
+  kept on the device, and every change is followed by a full reload.
+- Amounts are `Int64` paise. Never use floating point for one, except to size a bar.
+- Days and months stay as the server's text (`EmilyMonth`, `EmilyDay`). Use
+  `EmilyStore.today`, not the phone's date, to decide what is due.
+- Retry a create or payment with the same idempotency key and body. Drop the key once
+  the server definitively refuses it, or when a payment it could replay is deleted.
+- EMI edits send `expected_version`. The server ignores null for some fields, so compare
+  its answer with `keptByServer` and tell the user.
+- The reminder check is always a dry run; `EmilyReminderCheck` has no other setting.
+- Hide or explain what a token's scopes don't allow. Never ask for `tokens:admin`.
 
 ## Project file
 

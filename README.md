@@ -7,8 +7,9 @@ left and the tab bar changes to match. Settings are shared in one place.
 |---|---|
 | **Wattery** | Tracks water intake, with history, stats, smart reminders and Apple Health sync |
 | **BotQ** | Reads bot inboxes on a hermes-botq server, and collects messages into channels to send to them |
+| **Emily** | Tracks EMIs on an Emily server: instalments, prepayments, accounts, stats and an activity log |
 
-Both add actions to the Shortcuts app.
+Wattery and BotQ add actions to the Shortcuts app.
 
 ## Requirements
 

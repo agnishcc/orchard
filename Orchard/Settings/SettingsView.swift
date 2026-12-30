@@ -42,6 +42,13 @@ struct SettingsView: View {
                     } label: {
                         Label(MiniApp.botq.title, systemImage: MiniApp.botq.systemImage)
                     }
+
+                    NavigationLink {
+                        EmilySettingsView()
+                            .emilyAccent()
+                    } label: {
+                        Label(MiniApp.emily.title, systemImage: MiniApp.emily.systemImage)
+                    }
                 }
 
                 Section("About") {
