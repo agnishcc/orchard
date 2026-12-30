@@ -1,0 +1,210 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:1.00000,0.99216,0.96863,1.00000",
+      "extended-srgb:0.96078,0.89412,0.76471,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "groups": [
+    {
+      "blend-mode": "normal",
+      "blur-material": 0.55,
+      "hidden": false,
+      "layers": [
+        {
+          "image-name": "05-secondary-message-pill.svg",
+          "name": "secondary message pill",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "blend-mode": "normal",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:1.00000,0.92157,0.76078,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 0.78
+            },
+            {
+              "appearance": "dark",
+              "value": 0.74
+            }
+          ]
+        },
+        {
+          "image-name": "04-primary-message-pill.svg",
+          "name": "primary message pill",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "blend-mode": "normal",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:1.00000,0.97647,0.93333,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 0.96
+            },
+            {
+              "appearance": "dark",
+              "value": 0.95
+            }
+          ]
+        },
+        {
+          "image-name": "03-front-queue-card.svg",
+          "name": "front queue card",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "blend-mode": "normal",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.96078,0.65098,0.13725,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 0.96
+            },
+            {
+              "appearance": "dark",
+              "value": 0.96
+            }
+          ]
+        },
+        {
+          "image-name": "02-middle-queue-card.svg",
+          "name": "middle queue card",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "blend-mode": "normal",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.76863,0.44314,0.05490,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 0.88
+            },
+            {
+              "appearance": "dark",
+              "value": 0.88
+            }
+          ]
+        },
+        {
+          "image-name": "01-back-queue-card.svg",
+          "name": "back queue card",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "blend-mode": "normal",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.41176,0.27059,0.09412,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 0.72
+            },
+            {
+              "appearance": "dark",
+              "value": 0.76
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "name": "hermesbotq",
+      "position": {
+        "scale": 1,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      },
+      "specular": true,
+      "refractivity": {
+        "enabled": true,
+        "strength": 0.5,
+        "depth": 0.45
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.45
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  },
+  "features": [
+    "refractivity"
+  ]
+}
