@@ -12,7 +12,9 @@ struct AIUsageHistoryView: View {
 
     @Environment(AIUsageSettings.self) private var settings
     @Environment(AIUsageStore.self) private var store
+    @Environment(AIUsageIconStore.self) private var icons
     @Environment(\.appAccentColor) private var accentColor
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var chosenProvider: String?
     @State private var range: AIUsageRange = .day
@@ -60,11 +62,29 @@ struct AIUsageHistoryView: View {
         List {
             Section {
                 Picker(
-                    "Provider",
                     selection: Binding(get: { providerID }, set: { chosenProvider = $0 })
                 ) {
                     ForEach(store.providers) { provider in
-                        Text(provider.name).tag(Optional(provider.id))
+                        Label {
+                            Text(provider.name)
+                        } icon: {
+                            if let uiImage = AIUsageProviderMenuIcon.image(
+                                providerID: provider.id,
+                                style: settings.iconStyle,
+                                customImage: icons.customImage(for: provider.id),
+                                colorScheme: colorScheme
+                            ) {
+                                Image(uiImage: uiImage)
+                            }
+                        }
+                        .tag(Optional(provider.id))
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        if let providerID {
+                            AIUsageProviderIconView(providerID: providerID, size: 20)
+                        }
+                        Text("Provider")
                     }
                 }
                 Picker("Range", selection: $range) {

@@ -99,6 +99,8 @@ struct AIUsageNotConnectedView: View {
 }
 
 private struct AIUsageProviderSection: View {
+    @ScaledMetric(relativeTo: .footnote) private var headerIconSize: CGFloat = 18
+
     let provider: AIUsageProvider
     let showsRemaining: Bool
     let now: Date
@@ -116,7 +118,10 @@ private struct AIUsageProviderSection: View {
                 AIUsageWindowRow(window: window, showsRemaining: showsRemaining, now: now)
             }
         } header: {
-            Text(provider.name)
+            HStack(spacing: 8) {
+                AIUsageProviderIconView(providerID: provider.id, size: headerIconSize)
+                Text(provider.name)
+            }
         } footer: {
             if !provider.subtitle.isEmpty {
                 Text(provider.subtitle)

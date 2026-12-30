@@ -3,6 +3,7 @@ import SwiftUI
 struct AIUsageSettingsView: View {
     @Environment(AIUsageSettings.self) private var settings
     @Environment(AIUsageStore.self) private var store
+    @Environment(AIUsageIconStore.self) private var icons
 
     @State private var showingConnectionSheet = false
 
@@ -60,6 +61,27 @@ struct AIUsageSettingsView: View {
                     }
                 } label: {
                     Label("Theme", systemImage: "paintpalette")
+                }
+
+                Picker(selection: $settings.iconStyle) {
+                    ForEach(AIUsageIconStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                } label: {
+                    Label("Provider Icons", systemImage: "square.grid.2x2")
+                }
+
+                NavigationLink {
+                    AIUsageProviderIconsSettingsView()
+                        .aiUsageAccent()
+                } label: {
+                    LabeledContent {
+                        if !icons.customProviderIDs.isEmpty {
+                            Text("\(icons.customProviderIDs.count) custom")
+                        }
+                    } label: {
+                        Label("Custom Provider Icons", systemImage: "photo.on.rectangle")
+                    }
                 }
             }
         }

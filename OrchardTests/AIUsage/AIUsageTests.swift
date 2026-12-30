@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 @testable import Orchard
 
@@ -244,5 +245,104 @@ final class AIUsageTests: XCTestCase {
         XCTAssertEqual(AIUsagePercent.shown(used: 130, showsRemaining: true), 0)
         XCTAssertEqual([0, 0.13, 1, 42.4, 99.7, 100].map(AIUsagePercent.text), ["0%", "<1%", "1%", "42%", "99%", "100%"])
         XCTAssertEqual([69.9, 70, 90].map(AIUsagePercent.level(used:)), [.normal, .high, .critical])
+    }
+
+    // MARK: - Provider Icons
+
+    func testBundledProviderIconsExistInAppBundle() {
+        let expected = ["antigravity", "claude", "codex", "gemini", "minimax", "opencode-go"]
+        XCTAssertEqual(AIUsageBundledIcon.knownProviderIDs, expected)
+        for id in expected {
+            for style in AIUsageIconStyle.allCases {
+                let name = AIUsageBundledIcon.assetName(for: id, style: style)
+                XCTAssertNotNil(name, "Missing asset name for \(id) (\(style))")
+                if let name {
+                    XCTAssertNotNil(
+                        UIImage(named: name, in: .main, compatibleWith: nil),
+                        "Missing bundled image asset \(name)"
+                    )
+                }
+            }
+        }
+        XCTAssertEqual(
+            AIUsageBundledIcon.assetName(for: " Claude ", style: .color),
+            AIUsageBundledIcon.assetName(for: "claude", style: .color)
+        )
+        XCTAssertNil(AIUsageBundledIcon.assetName(for: "unknown-provider", style: .color))
+        XCTAssertFalse(AIUsageBundledIcon.hasBundledIcon(for: "unknown-provider"))
+    }
+
+    func testIconStyleSettingPersists() {
+        let fixture = makeFixture(connected: false)
+        XCTAssertEqual(fixture.settings.iconStyle, .color)
+        fixture.settings.iconStyle = .monochrome
+
+        let relaunched = AIUsageSettings(defaults: fixture.defaults, tokenStore: fixture.tokens)
+        XCTAssertEqual(relaunched.iconStyle, .monochrome)
+    }
+
+    func testCustomIconStoreSavesReloadsReplacesAndRemoves() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("aiusage-icons-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+
+        let store = AIUsageIconStore(directory: directory)
+        XCTAssertNil(store.storageError)
+        XCTAssertFalse(store.hasCustomIcon(for: "claude"))
+
+        let firstPNG = try XCTUnwrap(makeSamplePNG(color: .systemOrange))
+        let secondPNG = try XCTUnwrap(makeSamplePNG(color: .systemBlue))
+
+        try store.setCustomIcon(firstPNG, for: "Claude")
+        XCTAssertTrue(store.hasCustomIcon(for: "claude"))
+        XCTAssertNotNil(store.customImage(for: "claude"))
+        XCTAssertEqual(store.customProviderIDs, ["claude"])
+
+        let iconDir = directory.appendingPathComponent("Icons", isDirectory: true)
+        let firstFiles = try FileManager.default.contentsOfDirectory(atPath: iconDir.path)
+        XCTAssertEqual(firstFiles.count, 1)
+
+        // Reload from disk.
+        let reloaded = AIUsageIconStore(directory: directory)
+        XCTAssertTrue(reloaded.hasCustomIcon(for: "claude"))
+        XCTAssertNotNil(reloaded.customImage(for: "claude"))
+
+        // Replace deletes previous file.
+        try reloaded.setCustomIcon(secondPNG, for: "claude")
+        let replacedFiles = try FileManager.default.contentsOfDirectory(atPath: iconDir.path)
+        XCTAssertEqual(replacedFiles.count, 1)
+        XCTAssertNotEqual(replacedFiles, firstFiles)
+
+        // Remove cleans up.
+        try reloaded.removeCustomIcon(for: "claude")
+        XCTAssertFalse(reloaded.hasCustomIcon(for: "claude"))
+        XCTAssertNil(reloaded.customImage(for: "claude"))
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: iconDir.path).isEmpty)
+    }
+
+    func testCustomIconStoreDoesNotOverwriteCorruptFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("aiusage-corrupt-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data("not-json".utf8).write(to: directory.appendingPathComponent("icons.json"))
+
+        let store = AIUsageIconStore(directory: directory)
+        XCTAssertEqual(store.storageError, .corrupt)
+        let png = try XCTUnwrap(makeSamplePNG(color: .systemRed))
+        XCTAssertThrowsError(try store.setCustomIcon(png, for: "claude"))
+
+        try store.setAsideDamagedFile()
+        XCTAssertNil(store.storageError)
+        try store.setCustomIcon(png, for: "claude")
+        XCTAssertTrue(store.hasCustomIcon(for: "claude"))
+    }
+
+    private func makeSamplePNG(color: UIColor) -> Data? {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32))
+        return renderer.image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 32, height: 32))
+        }.pngData()
     }
 }

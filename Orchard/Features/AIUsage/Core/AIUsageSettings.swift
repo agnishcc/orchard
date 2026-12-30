@@ -1,6 +1,20 @@
 import Foundation
 import Observation
 
+enum AIUsageIconStyle: String, CaseIterable, Identifiable, Sendable {
+    case color
+    case monochrome
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .color: String(localized: "Full Color")
+        case .monochrome: String(localized: "Monochrome")
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class AIUsageSettings {
@@ -9,6 +23,7 @@ final class AIUsageSettings {
     private enum Key {
         static let theme = "aiusage.settings.theme"
         static let showsRemaining = "aiusage.settings.showsRemaining"
+        static let iconStyle = "aiusage.settings.iconStyle"
         static let serverAddress = "aiusage.settings.serverAddress"
     }
 
@@ -25,6 +40,11 @@ final class AIUsageSettings {
     /// Shows how much of each limit is left instead of used.
     var showsRemaining: Bool {
         didSet { defaults.set(showsRemaining, forKey: Key.showsRemaining) }
+    }
+
+    /// Whether provider icons render in full color or monochrome.
+    var iconStyle: AIUsageIconStyle {
+        didSet { defaults.set(iconStyle.rawValue, forKey: Key.iconStyle) }
     }
 
     private(set) var serverAddress: String
@@ -44,6 +64,8 @@ final class AIUsageSettings {
         self.theme = defaults.string(forKey: Key.theme)
             .flatMap(AppTheme.init(rawValue:)) ?? .purple
         self.showsRemaining = defaults.bool(forKey: Key.showsRemaining)
+        self.iconStyle = defaults.string(forKey: Key.iconStyle)
+            .flatMap(AIUsageIconStyle.init(rawValue:)) ?? .color
         self.serverAddress = defaults.string(forKey: Key.serverAddress) ?? ""
         self.apiToken = tokenStore.readToken()
     }
