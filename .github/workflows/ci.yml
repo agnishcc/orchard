@@ -11,7 +11,6 @@ on:
   push:
     branches: [main]
     paths: *app_paths
-  workflow_call:
 
 permissions:
   contents: read
