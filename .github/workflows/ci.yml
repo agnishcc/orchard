@@ -22,18 +22,33 @@ jobs:
     timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+      SIMULATOR: iPhone 17
+      SIMULATOR_OS: "27.2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and test
-        run: scripts/test.sh
+      - name: Build
+        timeout-minutes: 20
+        run: scripts/test.sh build
+      - name: Test
+        timeout-minutes: 15
+        run: scripts/test.sh test
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p build/crashes
+          find ~/Library/Logs/DiagnosticReports -name 'Orchard*' -exec cp {} build/crashes/ \;
+          for report in build/crashes/*; do
+            if [[ -f "$report" ]]; then echo "== $report"; head -c 6000 "$report"; fi
+          done
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
-          path: build/Test.xcresult
+          path: |
+            build/Test.xcresult
+            build/crashes
           if-no-files-found: ignore
           retention-days: 7
