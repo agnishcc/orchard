@@ -264,7 +264,8 @@ struct OnboardingView: View {
             let granted = await healthSync.requestAuthorization()
             guard granted else {
                 settings.healthEnabled = false
-                healthStatusMessage = String(localized: "Apple Health access wasn't granted. You can still enter your weight manually or enable Health later in Settings.")
+                healthStatusMessage = healthSync.authorizationProblem
+                    ?? String(localized: "Apple Health access wasn't granted. You can still enter your weight manually or enable Health later in Settings.")
                 return
             }
             settings.healthEnabled = true

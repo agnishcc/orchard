@@ -196,7 +196,8 @@ struct WatterySettingsView: View {
                 await healthSync.retryPendingSyncs()
             } else {
                 settings.healthEnabled = false
-                healthStatusMessage = String(localized: "Water write access wasn't granted. You can enable Orchard in the Health app.")
+                healthStatusMessage = healthSync.authorizationProblem
+                    ?? String(localized: "Water write access wasn't granted. You can enable Orchard in the Health app.")
             }
         }
     }

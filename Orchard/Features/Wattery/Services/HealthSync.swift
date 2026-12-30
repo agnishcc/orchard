@@ -120,7 +120,11 @@ final class HealthSync: HealthSyncing {
         client.isHealthDataAvailable
     }
 
+    /// Why the last request failed, or nil if it went through, even if access was then declined.
+    private(set) var authorizationProblem: String?
+
     func requestAuthorization() async -> Bool {
+        authorizationProblem = nil
         guard isAvailable else { return false }
         do {
             return try await client.requestAuthorization(
@@ -128,8 +132,19 @@ final class HealthSync: HealthSyncing {
                 read: Self.readTypes
             )
         } catch {
+            authorizationProblem = Self.problem(for: error)
             return false
         }
+    }
+
+    private static func problem(for error: any Error) -> String {
+        let reason = error.localizedDescription
+        // HealthKit has no error code of its own for this, only the message
+        // "Missing com.apple.developer.healthkit entitlement."
+        if reason.contains("com.apple.developer.healthkit") {
+            return String(localized: "This copy of Orchard was signed without HealthKit. Sign it with a profile that includes HealthKit, then install it again.")
+        }
+        return String(localized: "Apple Health returned an error: \(reason)")
     }
 
     func fetchLatestBodyMassKg() async -> Double? {

@@ -103,12 +103,27 @@ final class HealthSyncTests: XCTestCase {
         client.authorizationError = MockHealthError.authFailed
         let failed = await healthSync.requestAuthorization()
         XCTAssertFalse(failed)
+        XCTAssertNotNil(healthSync.authorizationProblem)
+
+        client.authorizationError = NSError(
+            domain: HKErrorDomain,
+            code: 4,
+            userInfo: [NSLocalizedDescriptionKey: "Missing com.apple.developer.healthkit entitlement."]
+        )
+        let unsigned = await healthSync.requestAuthorization()
+        XCTAssertFalse(unsigned)
+        XCTAssertEqual(healthSync.authorizationProblem?.contains("signed without HealthKit"), true)
 
         client.authorizationError = nil
+        client.authorizationResult = false
+        let declined = await healthSync.requestAuthorization()
+        XCTAssertFalse(declined)
+        XCTAssertNil(healthSync.authorizationProblem)
+
         client.isHealthDataAvailable = false
         let unavailable = await healthSync.requestAuthorization()
         XCTAssertFalse(unavailable)
-        XCTAssertEqual(client.requestedShareTypes.count, 2)
+        XCTAssertEqual(client.requestedShareTypes.count, 4)
     }
 
     func testAddSavesSampleAndStoresUUID() async throws {
