@@ -23,6 +23,9 @@ enum JSONFileError: LocalizedError, Equatable, Sendable {
 /// the file doesn't exist, and throws when it can't be read or decoded.
 struct JSONFileStore<Value: Codable & Sendable>: Sendable {
     let fileURL: URL
+    /// Makes the file unreadable whenever the iPhone is locked, instead of only
+    /// until its first unlock after a restart.
+    var isLockedWithPhone = false
 
     func load() throws -> Value? {
         let data: Data
@@ -48,7 +51,10 @@ struct JSONFileStore<Value: Codable & Sendable>: Sendable {
             )
             try JSONEncoder().encode(value).write(
                 to: fileURL,
-                options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+                options: [
+                    .atomic,
+                    isLockedWithPhone ? .completeFileProtection : .completeFileProtectionUntilFirstUserAuthentication,
+                ]
             )
         } catch {
             throw JSONFileError.writeFailed(error.localizedDescription)

@@ -32,6 +32,7 @@ struct OrchardApp: App {
                 .emilyEnvironment()
                 .ciggyEnvironment()
                 .aiUsageEnvironment()
+                .walletLeakEnvironment()
                 .environment(appSettings)
                 .environment(router)
         }

@@ -63,6 +63,13 @@ struct SettingsView: View {
                     } label: {
                         Label(MiniApp.aiUsage.title, systemImage: MiniApp.aiUsage.systemImage)
                     }
+
+                    NavigationLink {
+                        WalletLeakSettingsView()
+                            .walletLeakAccent()
+                    } label: {
+                        Label(MiniApp.walletLeak.title, systemImage: MiniApp.walletLeak.systemImage)
+                    }
                 }
 
                 Section("About") {

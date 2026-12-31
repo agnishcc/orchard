@@ -9,6 +9,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
     case emily
     case ciggy
     case aiUsage
+    case walletLeak
 
     var id: String { rawValue }
 
@@ -19,6 +20,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .emily: "Emily"
         case .ciggy: "Ciggy"
         case .aiUsage: "AI Usage"
+        case .walletLeak: "Wallet Leak"
         }
     }
 
@@ -29,6 +31,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .emily: "indianrupeesign.circle.fill"
         case .ciggy: "flame.fill"
         case .aiUsage: "gauge.with.dots.needle.67percent"
+        case .walletLeak: "wallet.pass.fill"
         }
     }
 
@@ -40,6 +43,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .emily: [.emilyEMIs, .emilyAccounts, .emilyStats]
         case .ciggy: [.ciggyHome, .ciggyActivity]
         case .aiUsage: [.aiUsageNow, .aiUsageHistory]
+        case .walletLeak: [.walletLeakCards]
         }
     }
 
@@ -61,6 +65,7 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
     case ciggyActivity
     case aiUsageNow
     case aiUsageHistory
+    case walletLeakCards
     case settings
 
     var id: String { rawValue }
@@ -79,6 +84,7 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .ciggyActivity: String(localized: "Activity")
         case .aiUsageNow: String(localized: "Usage")
         case .aiUsageHistory: String(localized: "History")
+        case .walletLeakCards: String(localized: "Cards")
         case .settings: String(localized: "Settings")
         }
     }
@@ -97,6 +103,7 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .ciggyActivity: "list.bullet"
         case .aiUsageNow: "gauge.with.dots.needle.67percent"
         case .aiUsageHistory: "chart.xyaxis.line"
+        case .walletLeakCards: "creditcard.fill"
         case .settings: "gearshape"
         }
     }
