@@ -3,6 +3,7 @@ import UIKit
 
 private struct WalletLeakLifecycleModifier: ViewModifier {
     @Environment(WalletLeakStore.self) private var store
+    @Environment(WalletLeakDesignStore.self) private var designs
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
 
@@ -16,6 +17,8 @@ private struct WalletLeakLifecycleModifier: ViewModifier {
         content
             .onChange(of: isShowing, initial: true) { _, isShowing in
                 store.setShowing(isShowing)
+                // Its own task, so leaving Wallet Leak doesn't cut a download short.
+                if isShowing { Task { await designs.refreshIfDue() } }
             }
             .onChange(of: scenePhase) { oldPhase, newPhase in
                 // Coming back passes through inactive, so this locks before the cover lifts.
@@ -88,6 +91,7 @@ extension View {
     func walletLeakEnvironment() -> some View {
         environment(WalletLeakSettings.shared)
             .environment(WalletLeakStore.shared)
+            .environment(WalletLeakDesignStore.shared)
     }
 
     func walletLeakLifecycle() -> some View {

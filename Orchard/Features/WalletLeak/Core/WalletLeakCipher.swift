@@ -17,6 +17,8 @@ enum WalletLeakCipher {
             nickname: contents.nickname,
             network: contents.network,
             style: contents.style,
+            bankID: contents.bankID,
+            designID: contents.designID,
             lastFour: String(contents.details.number.suffix(4)),
             sealed: sealed
         )
@@ -34,6 +36,8 @@ enum WalletLeakCipher {
             nickname: card.nickname,
             network: card.network,
             style: card.style,
+            bankID: card.bankID,
+            designID: card.designID,
             details: try JSONDecoder().decode(WalletLeakDetails.self, from: data)
         )
     }

@@ -8,7 +8,8 @@ Orchard is one iPhone app (SwiftUI) that hosts several mini apps. See
 - `Orchard/App/` — app entry, `RootView` (dynamic tab bar), `AppRouter` (selected
   app and tab), `MiniApp`/`AppTab`, `AppSwitcher`, `AppSettings`, the single
   notification delegate, and `OrchardShortcuts`.
-- `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group, JSON files.
+- `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group, JSON files,
+  SVG drawing.
 - `Orchard/Settings/` — the shared Settings tab, with one page per mini app.
 - `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ`, `Emily`, `Ciggy`,
   `AIUsage` and `WalletLeak`.
@@ -84,8 +85,14 @@ error as empty or write over an unreadable file; only the user can set one aside
 
 ## Wallet Leak rules
 
-- Nothing leaves the device except a backup the user exports, encrypted with their password.
-- Bank, card name, network, colour and last 4 digits show without Face ID. Everything
+- Nothing about a card leaves the device except in a backup the user exports, encrypted
+  with their password.
+- Designs, logos and number prefixes come from the Emily server's `resources`, never from
+  this repo. Always download the whole set and match numbers on the device, so the server
+  can't tell which cards are here.
+- Saved bank and design IDs may be missing from the server's list. Fall back to the typed
+  bank and the colour.
+- Bank, card name, network, design, colour and last 4 digits show without Face ID. Everything
   else is saved only inside `sealed`. Never log it or copy it into another file.
 - The key's Keychain item needs Face ID, with no passcode fallback. Never replace an
   existing key: every saved card would be lost.

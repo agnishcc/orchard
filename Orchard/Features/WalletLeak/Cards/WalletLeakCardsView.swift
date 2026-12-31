@@ -27,6 +27,7 @@ struct WalletLeakCardsView: View {
     private static let topPadding: CGFloat = 8
 
     @Environment(WalletLeakStore.self) private var store
+    @Environment(WalletLeakDesignStore.self) private var designs
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var openCard: OpenCard?
@@ -48,9 +49,9 @@ struct WalletLeakCardsView: View {
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .add:
-                WalletLeakCardFormSheet(newCardStyle: nextStyle)
+                WalletLeakCardFormSheet(newCardStyle: nextStyle, catalogue: designs.catalogue)
             case .edit(let contents):
-                WalletLeakCardFormSheet(editing: contents)
+                WalletLeakCardFormSheet(editing: contents, catalogue: designs.catalogue)
             case .reorder:
                 WalletLeakReorderSheet(cards: store.cards)
             }

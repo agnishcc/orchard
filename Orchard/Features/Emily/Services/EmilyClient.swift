@@ -138,6 +138,19 @@ struct EmilyClient: Sendable {
         try await send(connection, "GET", "stats")
     }
 
+    // MARK: - Card resources
+
+    /// The banks, networks and card designs the server offers. Needs `accounts:read`.
+    func cardResources(_ connection: EmilyConnection) async throws -> WalletLeakCatalogue {
+        try await send(connection, "GET", "resources")
+    }
+
+    func cardResourceFile(_ connection: EmilyConnection, path: String) async throws -> Data {
+        try await data(connection, "GET", "resources/files/\(path)", expecting: "image/svg+xml")
+    }
+
+    // MARK: - Activity and reports
+
     /// One page of the activity log, newest first.
     func activity(
         _ connection: EmilyConnection,
@@ -316,7 +329,7 @@ struct EmilyClient: Sendable {
         guard (200...299).contains(http.statusCode) else {
             throw Self.error(status: http.statusCode, data: result.data)
         }
-        // Keeps a proxy's web page from being shared as a spreadsheet.
+        // Keeps a proxy's web page from passing for the file.
         if let mimeType, http.mimeType != mimeType {
             throw EmilyError.unreadableResponse
         }

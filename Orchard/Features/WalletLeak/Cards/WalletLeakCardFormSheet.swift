@@ -2,6 +2,16 @@ import SwiftUI
 
 /// Adds a card, or edits an open one.
 struct WalletLeakCardFormSheet: View {
+    /// How the bank is picked.
+    private enum BankChoice: Hashable {
+        /// Follows the number.
+        case automatic
+        /// In the catalogue.
+        case known(String)
+        /// Typed in.
+        case other
+    }
+
     private enum Field: Hashable {
         case bank
         case nickname
@@ -16,7 +26,12 @@ struct WalletLeakCardFormSheet: View {
 
     private let id: UUID
     private let isNew: Bool
+    private let catalogue: WalletLeakCatalogue?
+    /// Kept as saved when there is no catalogue to pick from.
+    private let savedBankID: String?
 
+    @State private var bankChoice: BankChoice
+    /// Used only when the bank isn't in the catalogue.
     @State private var bank: String
     @State private var nickname: String
     @State private var number: String
@@ -24,13 +39,15 @@ struct WalletLeakCardFormSheet: View {
     @State private var cvv: String
     @State private var holder: String
     @State private var style: WalletLeakStyle
+    /// Counts only while its bank is the card's bank.
+    @State private var designID: String?
     /// Nil follows the number.
     @State private var chosenNetwork: WalletLeakNetwork?
     @State private var errorMessage: String?
     @State private var showingDeleteConfirmation = false
     @FocusState private var focus: Field?
 
-    init(newCardStyle: WalletLeakStyle) {
+    init(newCardStyle: WalletLeakStyle, catalogue: WalletLeakCatalogue?) {
         self.init(
             contents: WalletLeakContents(
                 id: UUID(),
@@ -40,17 +57,41 @@ struct WalletLeakCardFormSheet: View {
                 style: newCardStyle,
                 details: WalletLeakDetails(number: "", expiry: "", cvv: "", holder: "")
             ),
-            isNew: true
+            isNew: true,
+            catalogue: catalogue
         )
     }
 
-    init(editing contents: WalletLeakContents) {
-        self.init(contents: contents, isNew: false)
+    init(editing contents: WalletLeakContents, catalogue: WalletLeakCatalogue?) {
+        self.init(contents: contents, isNew: false, catalogue: catalogue)
     }
 
-    private init(contents: WalletLeakContents, isNew: Bool) {
+    private init(contents: WalletLeakContents, isNew: Bool, catalogue: WalletLeakCatalogue?) {
         id = contents.id
         self.isNew = isNew
+        self.catalogue = catalogue
+        savedBankID = contents.bankID
+
+        // A card saved before there were designs has only the names typed for it.
+        let number = contents.details.number
+        let match = catalogue?.bank(contents.bankID)
+            ?? (contents.bankID == nil ? catalogue?.bank(named: contents.bank, number: number) : nil)
+        let choice: BankChoice = if isNew {
+            .automatic
+        } else if let match {
+            match.id == catalogue?.bank(forNumber: number)?.id ? .automatic : .known(match.id)
+        } else if catalogue == nil, let savedBankID {
+            // The first download may finish while the form is open.
+            .known(savedBankID)
+        } else {
+            .other
+        }
+        _bankChoice = State(initialValue: choice)
+        var designID = contents.designID
+        if contents.bankID == nil, let match {
+            designID = catalogue?.design(named: contents.nickname, ofBank: match.id)?.id
+        }
+        _designID = State(initialValue: designID)
         _bank = State(initialValue: contents.bank)
         _nickname = State(initialValue: contents.nickname)
         _number = State(initialValue: WalletLeakNumber.grouped(contents.details.number))
@@ -70,6 +111,35 @@ struct WalletLeakCardFormSheet: View {
         WalletLeakNetwork.detect(digits)
     }
 
+    private var detectedBank: WalletLeakCatalogue.Bank? {
+        catalogue?.bank(forNumber: digits)
+    }
+
+    /// Nil when the bank has to be typed.
+    private var knownBank: WalletLeakCatalogue.Bank? {
+        switch bankChoice {
+        case .automatic: detectedBank
+        case .known(let id): catalogue?.bank(id)
+        case .other: nil
+        }
+    }
+
+    private var bankName: String {
+        knownBank?.name ?? bank.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var bankID: String? {
+        catalogue == nil ? savedBankID : knownBank?.id
+    }
+
+    private var designs: [WalletLeakCatalogue.Design] {
+        catalogue?.designs(ofBank: knownBank?.id) ?? []
+    }
+
+    private var design: WalletLeakCatalogue.Design? {
+        catalogue?.design(designID, ofBank: knownBank?.id)
+    }
+
     private var numberLooksWrong: Bool {
         WalletLeakNumber.isValidLength(digits) && !WalletLeakNumber.passesCheck(digits)
     }
@@ -79,11 +149,13 @@ struct WalletLeakCardFormSheet: View {
             Form {
                 Section {
                     WalletLeakCardFace(
-                        bank: bank.isEmpty ? String(localized: "Bank") : bank,
+                        bank: bankName.isEmpty ? String(localized: "Bank") : bankName,
                         nickname: nickname,
                         network: chosenNetwork ?? detectedNetwork,
                         lastFour: String(digits.suffix(4)),
-                        style: style
+                        style: style,
+                        bankID: bankID,
+                        designID: design?.id
                     )
                     .aspectRatio(WalletLeakCardFace.aspectRatio, contentMode: .fit)
                     .listRowInsets(EdgeInsets())
@@ -98,7 +170,8 @@ struct WalletLeakCardFormSheet: View {
 
                 detailsSection
                 nameSection
-                lookSection
+                if !designs.isEmpty { designSection }
+                if design == nil { colourSection }
 
                 if !isNew { deleteSection }
             }
@@ -174,10 +247,13 @@ struct WalletLeakCardFormSheet: View {
 
     private var nameSection: some View {
         Section {
-            TextField("Bank", text: $bank)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .focused($focus, equals: .bank)
+            if let catalogue { bankPicker(catalogue.banks) }
+            if knownBank == nil {
+                TextField(catalogue == nil ? "Bank" : "Bank Name", text: $bank)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .bank)
+            }
             TextField("Card Name (optional)", text: $nickname)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
@@ -195,7 +271,42 @@ struct WalletLeakCardFormSheet: View {
         }
     }
 
-    private var lookSection: some View {
+    private func bankPicker(_ banks: [WalletLeakCatalogue.Bank]) -> some View {
+        Picker("Bank", selection: $bankChoice) {
+            Text("Automatic (\(detectedBank?.name ?? String(localized: "Not Recognised")))")
+                .tag(BankChoice.automatic)
+            ForEach(banks) { bank in
+                WalletLeakBankLabel(bank: bank)
+                    .tag(BankChoice.known(bank.id))
+            }
+            Text("Other")
+                .tag(BankChoice.other)
+        }
+        .pickerStyle(.navigationLink)
+    }
+
+    private var designSection: some View {
+        Section {
+            WalletLeakDesignPicker(
+                designs: designs,
+                style: style,
+                selection: Binding(get: { design?.id }, set: { choose($0) })
+            )
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text("Design")
+        }
+    }
+
+    /// Names the card after its design, unless the user named it something else.
+    private func choose(_ newID: String?) {
+        let typed = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isDesignName = catalogue?.cards.contains { $0.name == typed } ?? false
+        designID = newID
+        if let design, typed.isEmpty || isDesignName { nickname = design.name }
+    }
+
+    private var colourSection: some View {
         Section("Colour") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 12)], spacing: 12) {
                 ForEach(WalletLeakStyle.allCases) { option in
@@ -254,10 +365,12 @@ struct WalletLeakCardFormSheet: View {
             try store.save(
                 WalletLeakContents(
                     id: id,
-                    bank: bank.trimmingCharacters(in: .whitespacesAndNewlines),
+                    bank: bankName,
                     nickname: nickname.trimmingCharacters(in: .whitespacesAndNewlines),
                     network: chosenNetwork ?? detectedNetwork,
                     style: style,
+                    bankID: bankID,
+                    designID: catalogue == nil ? designID : design?.id,
                     details: WalletLeakDetails(
                         number: digits,
                         expiry: expiry,

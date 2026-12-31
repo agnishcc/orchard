@@ -30,6 +30,8 @@ struct WalletLeakSettingsView: View {
 
     @Environment(WalletLeakSettings.self) private var settings
     @Environment(WalletLeakStore.self) private var store
+    @Environment(WalletLeakDesignStore.self) private var designs
+    @Environment(EmilySettings.self) private var emily
 
     @State private var backupSheet: WalletLeakBackupSheet.Mode?
     /// Handled once the sheet has gone, because only one thing can be presented at a time.
@@ -85,6 +87,23 @@ struct WalletLeakSettingsView: View {
             }
 
             Section {
+                Button {
+                    Task { await designs.refreshNow() }
+                } label: {
+                    LabeledContent {
+                        if designs.isRefreshing { ProgressView() }
+                    } label: {
+                        Label("Update Designs", systemImage: "arrow.clockwise")
+                    }
+                }
+                .disabled(designs.isRefreshing || emily.connection == nil)
+            } header: {
+                Text("Card Designs")
+            } footer: {
+                designsFooter
+            }
+
+            Section {
                 Picker(selection: $settings.theme) {
                     ForEach(AppTheme.allCases) { theme in
                         Text(theme.title).tag(theme)
@@ -110,6 +129,19 @@ struct WalletLeakSettingsView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(notice?.message ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private var designsFooter: some View {
+        if emily.connection == nil {
+            Text("Connect Emily in its settings to download card designs and logos from the same server.")
+        } else if let problem = designs.errorMessage ?? designs.storageError?.localizedDescription {
+            Text(problem)
+        } else if let catalogue = designs.catalogue, let checkedAt = designs.checkedAt {
+            Text("\(catalogue.cards.count) designs and \(catalogue.banks.count) banks, last checked \(checkedAt.formatted(.relative(presentation: .named))). Nothing about your cards is sent.")
+        } else {
+            Text("Downloaded from your Emily server. Nothing about your cards is sent.")
         }
     }
 
