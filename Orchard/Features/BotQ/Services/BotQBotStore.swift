@@ -152,8 +152,8 @@ final class BotQBotStore {
 
     /// Turns a picture or an SVG into a small square icon. Returns nil if it's neither.
     static func icon(from data: Data) async -> Data? {
-        guard BotQSVG.isSVG(data) else { return iconPNG(from: data) }
-        guard let png = await BotQSVG.png(from: data) else { return nil }
+        guard SVGRenderer.isSVG(data) else { return iconPNG(from: data) }
+        guard let png = await SVGRenderer.png(from: data) else { return nil }
         return iconPNG(from: png)
     }
 

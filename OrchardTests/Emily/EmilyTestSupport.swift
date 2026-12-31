@@ -23,6 +23,7 @@ final class EmilyFakeServer: @unchecked Sendable {
     enum Reply: Sendable {
         case json(String, status: Int = 200)
         case csv(String)
+        case svg(String)
         case networkError(URLError.Code)
     }
 
@@ -87,6 +88,8 @@ final class EmilyFakeServer: @unchecked Sendable {
             return try Self.response(url, status, "application/json", text)
         case .csv(let text):
             return try Self.response(url, 200, "text/csv; charset=utf-8", text)
+        case .svg(let text):
+            return try Self.response(url, 200, "image/svg+xml", text)
         }
     }
 

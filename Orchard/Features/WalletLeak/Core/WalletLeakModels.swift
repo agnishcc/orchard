@@ -19,6 +19,9 @@ struct WalletLeakContents: Codable, Equatable, Sendable {
     var nickname: String
     var network: WalletLeakNetwork
     var style: WalletLeakStyle
+    /// In `WalletLeakCatalogue`. Nil when the bank or design isn't from there.
+    var bankID: String?
+    var designID: String?
     var details: WalletLeakDetails
 
     func validate() throws {
@@ -40,6 +43,8 @@ struct WalletLeakCard: Codable, Identifiable, Equatable, Sendable {
     let nickname: String
     let network: WalletLeakNetwork
     let style: WalletLeakStyle
+    let bankID: String?
+    let designID: String?
     let lastFour: String
     /// The encrypted `WalletLeakDetails`.
     let sealed: Data

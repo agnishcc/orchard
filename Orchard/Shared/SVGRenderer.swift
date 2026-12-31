@@ -3,7 +3,7 @@ import WebKit
 
 /// Turns SVG files into PNGs, since iOS has no public API that reads an SVG at run time.
 @MainActor
-enum BotQSVG {
+enum SVGRenderer {
     private static let maxBytes = 5_000_000
 
     static func isSVG(_ data: Data) -> Bool {

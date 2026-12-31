@@ -66,6 +66,8 @@ final class WalletLeakTests: XCTestCase {
             nickname: "Everyday",
             network: .visa,
             style: .navy,
+            bankID: "test-bank",
+            designID: "test-bank-gold",
             details: WalletLeakDetails(number: number, expiry: "08/31", cvv: cvv, holder: "Asha Example")
         )
     }
@@ -115,6 +117,8 @@ final class WalletLeakTests: XCTestCase {
             nickname: first.nickname,
             network: first.network,
             style: first.style,
+            bankID: first.bankID,
+            designID: first.designID,
             lastFour: first.lastFour,
             sealed: second.sealed
         )
@@ -323,6 +327,26 @@ final class WalletLeakTests: XCTestCase {
             sparse.details = WalletLeakDetails(number: "4111111111111111", expiry: "", cvv: "", holder: "")
             try store.save(sparse)
             XCTAssertEqual(store.cards.count, 1)
+        }
+    }
+
+    func testCardsSavedBeforeDesignsStillOpen() async throws {
+        try await withStore { store, vault, directory in
+            try await store.unlock()
+            var plain = card()
+            plain.bankID = nil
+            plain.designID = nil
+            try store.save(plain)
+            // An empty optional isn't written, so this is what older versions saved.
+            let text = try String(contentsOf: directory.appendingPathComponent("cards.json"), encoding: .utf8)
+            XCTAssertFalse(text.contains("bankID"))
+            XCTAssertFalse(text.contains("designID"))
+
+            let relaunched = WalletLeakStore(directory: directory, vault: vault)
+            XCTAssertNil(relaunched.storageError)
+            relaunched.setShowing(true)
+            try await relaunched.unlock()
+            XCTAssertEqual(try relaunched.contents(of: relaunched.cards[0]), plain)
         }
     }
 

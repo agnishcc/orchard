@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WalletLeakReorderSheet: View {
     @Environment(WalletLeakStore.self) private var store
+    @Environment(WalletLeakDesignStore.self) private var designs
     @Environment(\.dismiss) private var dismiss
 
     @State private var cards: [WalletLeakCard]
@@ -17,10 +18,13 @@ struct WalletLeakReorderSheet: View {
                 Section {
                     ForEach(cards) { card in
                         HStack(spacing: 12) {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(card.style.gradient)
-                                .frame(width: 40, height: 26)
-                                .accessibilityHidden(true)
+                            WalletLeakCardBackground(
+                                design: designs.catalogue?.design(card.designID, ofBank: card.bankID),
+                                style: card.style
+                            )
+                            .frame(width: 40, height: 25)
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            .accessibilityHidden(true)
                             VStack(alignment: .leading) {
                                 Text(card.bank)
                                 if !card.nickname.isEmpty {
