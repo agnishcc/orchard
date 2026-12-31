@@ -157,31 +157,35 @@ private struct AIUsageBusyHoursSection: View {
         }
     }
 
-    /// A plain grid: Swift Charts puts the day names over the cells.
+    /// Plain stacks: Swift Charts puts the day names over the cells, and `Grid` makes it wider than the row.
     private func grid(_ hours: [AIUsageBusyHour], most: Int64) -> some View {
-        Grid(horizontalSpacing: 2, verticalSpacing: 2) {
-            ForEach(0..<(hours.count / 24), id: \.self) { row in
-                let day = Array(hours[(row * 24)..<(row * 24 + 24)])
-                GridRow {
+        let days = stride(from: 0, to: hours.count, by: 24).map { Array(hours[$0..<($0 + 24)]) }
+        let cellHeight = 22.0
+        return HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(days, id: \.[0].weekday) { day in
                     Text(calendar.shortWeekdaySymbols[day[0].weekday - 1])
                         .fixedSize()
-                        .padding(.trailing, 6)
-                        .gridColumnAlignment(.leading)
-                    ForEach(day) { hour in
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(color(hour.turns, most: most))
-                            .frame(height: 20)
-                    }
+                        .frame(height: cellHeight)
                 }
             }
-            GridRow {
-                Color.clear
-                    .gridCellUnsizedAxes([.horizontal, .vertical])
-                ForEach([0, 6, 12, 18], id: \.self) { hour in
-                    Text(label(hour: hour))
-                        .fixedSize()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .gridCellColumns(6)
+            VStack(spacing: 2) {
+                ForEach(days, id: \.[0].weekday) { day in
+                    HStack(spacing: 2) {
+                        ForEach(day) { hour in
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(color(hour.turns, most: most))
+                        }
+                    }
+                    .frame(height: cellHeight)
+                }
+                // Four equal parts, so each starts at the cell of its hour.
+                HStack(spacing: 2) {
+                    ForEach([0, 6, 12, 18], id: \.self) { hour in
+                        Text(label(hour: hour))
+                            .fixedSize()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
         }
