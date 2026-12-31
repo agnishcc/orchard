@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 struct AIUsageTokensView: View {
@@ -146,7 +145,7 @@ private struct AIUsageBusyHoursSection: View {
         let hours = stats.busyHours(calendar: calendar)
         if let busiest = hours.max(by: { $0.turns < $1.turns }), busiest.turns > 0 {
             Section {
-                chart(hours, most: busiest.turns)
+                grid(hours, most: busiest.turns)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Busiest times")
                     .accessibilityValue(summary(busiest))
@@ -158,31 +157,38 @@ private struct AIUsageBusyHoursSection: View {
         }
     }
 
-    private func chart(_ hours: [AIUsageBusyHour], most: Int64) -> some View {
-        Chart(hours) { hour in
-            RectangleMark(
-                x: .value("Hour", String(hour.hour)),
-                y: .value("Day", calendar.shortWeekdaySymbols[hour.weekday - 1]),
-                width: .ratio(0.86),
-                height: .ratio(0.86)
-            )
-            .cornerRadius(2)
-            .foregroundStyle(color(hour.turns, most: most))
-        }
-        .chartXScale(domain: (0..<24).map(String.init))
-        .chartXAxis {
-            AxisMarks { value in
-                if let hour = value.as(String.self).flatMap(Int.init), hour % 6 == 0 {
-                    AxisValueLabel { Text(label(hour: hour)) }
+    /// A plain grid: Swift Charts puts the day names over the cells.
+    private func grid(_ hours: [AIUsageBusyHour], most: Int64) -> some View {
+        Grid(horizontalSpacing: 2, verticalSpacing: 2) {
+            ForEach(0..<(hours.count / 24), id: \.self) { row in
+                let day = Array(hours[(row * 24)..<(row * 24 + 24)])
+                GridRow {
+                    Text(calendar.shortWeekdaySymbols[day[0].weekday - 1])
+                        .fixedSize()
+                        .padding(.trailing, 6)
+                        .gridColumnAlignment(.leading)
+                    ForEach(day) { hour in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(color(hour.turns, most: most))
+                            .frame(height: 20)
+                    }
+                }
+            }
+            GridRow {
+                Color.clear
+                    .gridCellUnsizedAxes([.horizontal, .vertical])
+                ForEach([0, 6, 12, 18], id: \.self) { hour in
+                    Text(label(hour: hour))
+                        .fixedSize()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .gridCellColumns(6)
                 }
             }
         }
-        .chartYAxis {
-            AxisMarks { _ in
-                AxisValueLabel()
-            }
-        }
-        .frame(height: 190)
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        // Larger names would leave no room for the cells. The footer says the busiest time in full.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.vertical, 8)
     }
 
