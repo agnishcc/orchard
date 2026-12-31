@@ -10,6 +10,7 @@ struct RootView: View {
     @Environment(EmilySettings.self) private var emilySettings
     @Environment(CiggySettings.self) private var ciggySettings
     @Environment(AIUsageSettings.self) private var aiUsageSettings
+    @Environment(WalletLeakSettings.self) private var walletLeakSettings
 
     /// Each app keeps its own accent, so the colour shows which app is open.
     private var theme: AppTheme {
@@ -19,6 +20,7 @@ struct RootView: View {
         case .emily: emilySettings.theme
         case .ciggy: ciggySettings.theme
         case .aiUsage: aiUsageSettings.theme
+        case .walletLeak: walletLeakSettings.theme
         }
     }
 
@@ -51,6 +53,7 @@ struct RootView: View {
         .emilyLifecycle()
         .ciggyLifecycle()
         .aiUsageLifecycle()
+        .walletLeakLifecycle()
     }
 
     private var tabView: some View {
@@ -122,6 +125,8 @@ private struct AppTabContent: View {
             AIUsageNowView()
         case .aiUsageHistory:
             AIUsageHistoryView()
+        case .walletLeakCards:
+            WalletLeakCardsView()
         case .settings:
             SettingsView()
         }

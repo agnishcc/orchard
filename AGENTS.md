@@ -10,8 +10,8 @@ Orchard is one iPhone app (SwiftUI) that hosts several mini apps. See
   notification delegate, and `OrchardShortcuts`.
 - `Orchard/Shared/` — code used by several mini apps: Liquid Glass, themes, app group, JSON files.
 - `Orchard/Settings/` — the shared Settings tab, with one page per mini app.
-- `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ`, `Emily`, `Ciggy` and
-  `AIUsage`.
+- `Orchard/Features/<App>/` — each mini app: `Wattery`, `BotQ`, `Emily`, `Ciggy`,
+  `AIUsage` and `WalletLeak`.
 - `OrchardTests/` — shell tests in `App/`, feature tests in `<App>/`.
 
 Deployment target iOS 17.0, iPhone only, Swift 6. Bundle ID `com.orchard.ios`,
@@ -81,6 +81,18 @@ error as empty or write over an unreadable file; only the user can set one aside
 - Reading `usage` is cheap. `refresh` makes the server ask every provider, so send it only
   when the user asks. Never send `force`.
 - Never ask for `tokens:admin`.
+
+## Wallet Leak rules
+
+- Nothing leaves the device except a backup the user exports, encrypted with their password.
+- Bank, card name, network, colour and last 4 digits show without Face ID. Everything
+  else is saved only inside `sealed`. Never log it or copy it into another file.
+- The key's Keychain item needs Face ID, with no passcode fallback. Never replace an
+  existing key: every saved card would be lost.
+- Decrypt when drawing, not into long-lived state, so that locking hides it at once. The
+  add and edit form is the exception; it covers itself while locked.
+- Face ID itself makes the app inactive, so an inactive phase alone doesn't mean the user left.
+- Copy only through `WalletLeakClipboard`. Use made-up test numbers, never a real card's.
 
 ## Project file
 
