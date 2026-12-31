@@ -171,11 +171,9 @@ private struct AIUsageBusyHoursSection: View {
         }
         .chartXScale(domain: (0..<24).map(String.init))
         .chartXAxis {
-            AxisMarks(values: ["0", "6", "12", "18"]) { value in
-                AxisValueLabel {
-                    if let hour = value.as(String.self).flatMap(Int.init) {
-                        Text(label(hour: hour))
-                    }
+            AxisMarks { value in
+                if let hour = value.as(String.self).flatMap(Int.init), hour % 6 == 0 {
+                    AxisValueLabel { Text(label(hour: hour)) }
                 }
             }
         }

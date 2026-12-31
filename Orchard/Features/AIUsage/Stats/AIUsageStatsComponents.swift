@@ -79,7 +79,7 @@ struct AIUsageStatsPage<Content: View>: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) { periodPicker }
+        .pinnedToTop { periodPicker }
         .refreshable { await store.load() }
         .task(id: Request(period: store.period, isActive: scenePhase == .active)) {
             guard scenePhase == .active else { return }
@@ -97,7 +97,18 @@ struct AIUsageStatsPage<Content: View>: View {
         .pickerStyle(.segmented)
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .background(.bar)
+    }
+}
+
+private extension View {
+    /// Keeps a bar under the title while the rest scrolls beneath both.
+    @ViewBuilder
+    func pinnedToTop(@ViewBuilder _ bar: () -> some View) -> some View {
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .top, spacing: 0) { bar() }
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) { bar().background(.bar) }
+        }
     }
 }
 
@@ -145,6 +156,8 @@ struct AIUsageHeadline: View {
 
 /// A bar for each hour, day or week, split by provider.
 struct AIUsageTimeSection: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let stats: AIUsageStats
     let measure: AIUsageMeasure
 
@@ -175,7 +188,8 @@ struct AIUsageTimeSection: View {
                 : bars.map { "\(name($0.series)) \(measure.text($0.value))" }.joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(2, reservesSpace: true)
+                // Room for two lines, so the chart doesn't move as the selection does.
+                .lineLimit(hasLargeText ? 8 : 2, reservesSpace: !hasLargeText)
         }
         .accessibilityElement(children: .combine)
     }
@@ -184,6 +198,7 @@ struct AIUsageTimeSection: View {
         let series = (AIUsagePalette.order + [AIUsageBar.other]).filter { id in
             bars.contains { $0.series == id }
         }
+        let labelled = labelledKeys
         return Chart(bars) { bar in
             BarMark(
                 x: .value("Time", key(bar.slot)),
@@ -198,11 +213,11 @@ struct AIUsageTimeSection: View {
         .chartForegroundStyleScale(domain: series.map(name), range: series.map(AIUsagePalette.color))
         .chartXSelection(value: $selectedKey)
         .chartXAxis {
-            AxisMarks(values: axisKeys) { value in
-                AxisValueLabel {
-                    if let key = value.as(String.self), let slot = stats.slots.first(where: { self.key($0.start) == key }) {
-                        Text(shortLabel(slot))
-                    }
+            // Passing the values to label doesn't work here: every bar gets a label anyway.
+            AxisMarks { value in
+                if let key = value.as(String.self), labelled.contains(key),
+                   let slot = stats.slots.first(where: { self.key($0.start) == key }) {
+                    AxisValueLabel { Text(shortLabel(slot)) }
                 }
             }
         }
@@ -216,21 +231,25 @@ struct AIUsageTimeSection: View {
                 }
             }
         }
-        .frame(height: 220)
+        // The legend takes its space from the bars.
+        .frame(height: hasLargeText ? 400 : 220)
         .padding(.vertical, 8)
     }
 
     // MARK: - Labels
 
+    private var hasLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+
     private func key(_ start: Date) -> String {
         String(Int(start.timeIntervalSince1970))
     }
 
-    /// Every label for a week, or about four.
-    private var axisKeys: [String] {
+    /// The bars with a label under them: all seven of a week, or about four. Fewer in large text.
+    private var labelledKeys: Set<String> {
         let count = stats.slots.count
-        let step = count <= 7 ? 1 : (count + 3) / 4
-        return stride(from: 0, to: count, by: step).map { key(stats.slots[$0].start) }
+        let most = hasLargeText ? 3 : count <= 7 ? 7 : 4
+        let step = max(1, (count + most - 1) / most)
+        return Set(stride(from: 0, to: count, by: step).map { key(stats.slots[$0].start) })
     }
 
     private func name(_ series: String) -> String {
