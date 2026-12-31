@@ -4,7 +4,7 @@ import XCTest
 @testable import Orchard
 
 @MainActor
-private final class AIUsageInMemoryTokenStore: AIUsageTokenStoring {
+final class AIUsageInMemoryTokenStore: AIUsageTokenStoring {
     var value = ""
     var shouldFailWrite = false
 

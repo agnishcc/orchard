@@ -9,7 +9,7 @@ left and the tab bar changes to match. Settings are shared in one place.
 | **BotQ** | Reads bot inboxes on a hermes-botq server, and collects messages into channels to send to them |
 | **Emily** | Tracks EMIs on an Emily server: instalments, prepayments, accounts, stats and an activity log |
 | **Ciggy** | Logs cigarettes on the iPhone, with daily and weekly counts, spending, and backups |
-| **AI Usage** | Shows how much of each AI plan's limits is used, when they reset, and history, from an ai-usage server |
+| **AI Usage** | Shows how much of each AI plan's limits is used, when they reset, history, and estimated cost and tokens by provider, model, tool and machine, from an ai-usage server |
 | **Wallet Leak** | Keeps card numbers, expiry dates and CVVs encrypted on the iPhone, opened only with Face ID. Card designs and logos come from an Emily server |
 
 Wattery, BotQ and Ciggy add actions to the Shortcuts app.

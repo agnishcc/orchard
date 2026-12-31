@@ -42,7 +42,7 @@ enum MiniApp: String, CaseIterable, Identifiable, Sendable {
         case .botq: [.botqInbox, .botqChannels]
         case .emily: [.emilyEMIs, .emilyAccounts, .emilyStats]
         case .ciggy: [.ciggyHome, .ciggyActivity]
-        case .aiUsage: [.aiUsageNow, .aiUsageHistory]
+        case .aiUsage: [.aiUsageNow, .aiUsageHistory, .aiUsageCost, .aiUsageTokens]
         case .walletLeak: [.walletLeakCards]
         }
     }
@@ -65,6 +65,8 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
     case ciggyActivity
     case aiUsageNow
     case aiUsageHistory
+    case aiUsageCost
+    case aiUsageTokens
     case walletLeakCards
     case settings
 
@@ -84,6 +86,8 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .ciggyActivity: String(localized: "Activity")
         case .aiUsageNow: String(localized: "Usage")
         case .aiUsageHistory: String(localized: "History")
+        case .aiUsageCost: String(localized: "Cost")
+        case .aiUsageTokens: String(localized: "Tokens")
         case .walletLeakCards: String(localized: "Cards")
         case .settings: String(localized: "Settings")
         }
@@ -103,6 +107,8 @@ enum AppTab: String, Hashable, Identifiable, Sendable {
         case .ciggyActivity: "list.bullet"
         case .aiUsageNow: "gauge.with.dots.needle.67percent"
         case .aiUsageHistory: "chart.xyaxis.line"
+        case .aiUsageCost: "dollarsign.circle"
+        case .aiUsageTokens: "circle.hexagongrid"
         case .walletLeakCards: "creditcard.fill"
         case .settings: "gearshape"
         }

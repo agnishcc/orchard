@@ -99,6 +99,44 @@ struct AIUsageClient: Sendable {
         }
     }
 
+    // MARK: - Cost and tokens
+
+    func summary(_ connection: AIUsageConnection, in interval: DateInterval) async throws -> AIUsageSummary {
+        try await send(connection, "GET", "token-usage/summary", query: Self.query(interval))
+    }
+
+    /// What each provider used in each hour, oldest first. Hours with nothing are left out.
+    func hours(_ connection: AIUsageConnection, in interval: DateInterval) async throws -> [AIUsageHour] {
+        let result: AIUsageHours = try await send(connection, "GET", "token-usage/timeseries", query: Self.query(interval) + [
+            URLQueryItem(name: "bucket", value: "hour"),
+            URLQueryItem(name: "group_by", value: "provider"),
+        ])
+        return result.points
+    }
+
+    func costliestSessions(
+        _ connection: AIUsageConnection, in interval: DateInterval, limit: Int
+    ) async throws -> [AIUsageSession] {
+        let result: AIUsageSessions = try await send(connection, "GET", "token-usage/sessions", query: Self.query(interval) + [
+            URLQueryItem(name: "sort", value: "cost"),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ])
+        return result.sessions
+    }
+
+    /// The computers that send their usage to the server.
+    func machines(_ connection: AIUsageConnection) async throws -> [AIUsageMachine] {
+        let result: AIUsageMachines = try await send(connection, "GET", "token-usage/hosts")
+        return result.hosts
+    }
+
+    private static func query(_ interval: DateInterval) -> [URLQueryItem] {
+        [
+            URLQueryItem(name: "since", value: AIUsageTime.text(interval.start)),
+            URLQueryItem(name: "until", value: AIUsageTime.text(interval.end)),
+        ]
+    }
+
     // MARK: - Transport
 
     private func send<T: Decodable>(
