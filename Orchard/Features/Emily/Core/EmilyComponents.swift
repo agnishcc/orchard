@@ -3,26 +3,14 @@ import UIKit
 
 enum EmilyColors {
     /// EMIs paid for someone else.
-    static let other = adaptive(light: 0xB4552D, dark: 0xDB8258)
-    static let overdue = adaptive(light: 0xA32B2B, dark: 0xE67270)
-    static let partial = adaptive(light: 0xD97706, dark: 0xFBBF24)
+    static let other = Color(light: 0xB4552D, dark: 0xDB8258)
+    static let overdue = Color(light: 0xA32B2B, dark: 0xE67270)
+    static let partial = Color(light: 0xD97706, dark: 0xFBBF24)
 
     static let tagHexes = ["#0F766E", "#2563EB", "#C76C00", "#7C3AED", "#BA1A1A", "#64748B"]
 
     static func tag(_ hex: String?) -> Color {
         hex.flatMap { Color(hexString: $0) } ?? .secondary
-    }
-
-    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        Color(uiColor: UIColor { traits in
-            let value = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(
-                red: CGFloat((value >> 16) & 0xFF) / 255,
-                green: CGFloat((value >> 8) & 0xFF) / 255,
-                blue: CGFloat(value & 0xFF) / 255,
-                alpha: 1
-            )
-        })
     }
 }
 

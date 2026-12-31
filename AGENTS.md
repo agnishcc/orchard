@@ -75,9 +75,12 @@ error as empty or write over an unreadable file; only the user can set one aside
 
 ## AI Usage rules
 
-- The server reports the percentage of each limit used, not token counts. Don't show or
-  imply counts.
-- Providers and window labels come from the server; don't hardcode either.
+- Limits come as a percentage used. Token counts come from the logs of the computers that
+  sync, so never present them as what counts against a limit.
+- Providers and window labels come from the server; don't hardcode either. `AIUsageName` and
+  `AIUsagePalette` only improve ones the app knows, and any other must still show.
+- Cost is the server's estimate at API prices, not what a plan costs. Say so wherever it shows.
+- The server's days are UTC. Build days from its hourly buckets, on the phone's calendar.
 - History comes oldest first, at most 1,000 points at once, so page by `recorded_at`.
 - Reading `usage` is cheap. `refresh` makes the server ask every provider, so send it only
   when the user asks. Never send `force`.

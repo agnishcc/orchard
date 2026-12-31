@@ -25,6 +25,7 @@ extension View {
     func aiUsageEnvironment() -> some View {
         environment(AIUsageSettings.shared)
             .environment(AIUsageStore.shared)
+            .environment(AIUsageStatsStore.shared)
             .environment(AIUsageIconStore.shared)
     }
 

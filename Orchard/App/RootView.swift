@@ -125,6 +125,10 @@ private struct AppTabContent: View {
             AIUsageNowView()
         case .aiUsageHistory:
             AIUsageHistoryView()
+        case .aiUsageCost:
+            AIUsageCostView()
+        case .aiUsageTokens:
+            AIUsageTokensView()
         case .walletLeakCards:
             WalletLeakCardsView()
         case .settings:

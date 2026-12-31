@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Orchard
 
@@ -18,6 +19,12 @@ final class AppRouterTests: XCTestCase {
         }
         let contentTabs = MiniApp.allCases.flatMap(\.contentTabs)
         XCTAssertEqual(Set(contentTabs).count, contentTabs.count)
+    }
+
+    func testEveryTabHasASymbol() {
+        for tab in MiniApp.allCases.flatMap(\.tabs) {
+            XCTAssertNotNil(UIImage(systemName: tab.systemImage), "No symbol called \(tab.systemImage)")
+        }
     }
 
     func testFirstLaunchOpensWatteryToday() {
